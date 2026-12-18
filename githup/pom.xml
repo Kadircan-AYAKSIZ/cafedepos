@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.1</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.cafedepos</groupId>
+    <artifactId>cafedepos</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>CafeDePos</name>
+    <description>BLM5227 Web Programlama - Kafe sipariş uygulaması (Spring MVC, DB-first)</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- maven-jar-plugin 3.5.0 Eclipse m2e ile uyumsuz
+             ("Cannot access Key[type=MavenProject] outside of a scoping block");
+             düzelene kadar 3.4.2'ye sabitlendi -->
+        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+        <!-- Sadece entity üretimi (reveng profili) için kullanılan Hibernate sürümü -->
+        <hibernate-reveng.version>7.4.14.Final</hibernate-reveng.version>
+    </properties>
+
+    <dependencies>
+        <!-- MVC: Controller + Thymeleaf view -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        <!-- Şablonlarda rol kontrolü: sec:authorize="hasRole('ADMIN')" (sürüm Spring Boot'tan) -->
+        <dependency>
+            <groupId>org.thymeleaf.extras</groupId>
+            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+        </dependency>
+
+        <!-- Authentication / Authorization -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- Veritabanı: JPA + SQL Server -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Form doğrulama (@NotBlank, @Size vb.) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- İstek izi (config/RequestTrace): controller, service ve repository çağrılarını
+             yakalayıp her isteği Console'a tek satır yazmak için AOP -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+
+        <!-- Geliştirme sırasında otomatik yeniden başlatma, java dosyası değişince uygulamayı kendisi yeniden başlatıyor - pom xml için geçerli değil -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+            DB-FIRST ENTITY ÜRETİMİ
+            Veritabanındaki tablolardan JPA entity sınıflarını üretir (code-first YOK).
+            Normal build'de ÇALIŞMAZ; sadece istenince çalıştırılır:
+                mvn -Preveng generate-sources
+            Eclipse: Run As > Maven build... > Goals: generate-sources, Profiles: reveng
+
+            Not: Hibernate 7.4 ile reverse engineering araçları Hibernate ORM'un
+            Maven eklentisine taşındı. Eklenti çözülemezse eski koordinatları dene:
+                org.hibernate.tool:hibernate-tools-maven:${hibernate-reveng.version}
+        -->
+        <profile>
+            <id>reveng</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.hibernate.orm</groupId>
+                        <artifactId>hibernate-maven-plugin</artifactId>
+                        <version>${hibernate-reveng.version}</version>
+                        <executions>
+                            <execution>
+                                <id>generate-entities</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>hbm2java</goal>
+                                </goals>
+                                <configuration>
+                                    <!-- Bağlantı bilgileri: application.properties'teki hibernate.connection.* satırları -->
+                                    <propertyFile>${project.basedir}/src/main/resources/application.properties</propertyFile>
+                                    <revengFile>${project.basedir}/src/main/reveng/hibernate-reverse-engineering.xml</revengFile>
+                                    <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
+                                    <!-- JPA anotasyonları ve generic koleksiyonlar üretilsin -->
+                                    <ejb3>true</ejb3>
+                                    <jdk5>true</jdk5>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <!-- Eklentinin SQL Server'a bağlanabilmesi için JDBC sürücüsü
+                                 (sürüm Spring Boot'un yönettiği sürümle aynı) -->
+                            <dependency>
+                                <groupId>com.microsoft.sqlserver</groupId>
+                                <artifactId>mssql-jdbc</artifactId>
+                                <version>${mssql-jdbc.version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

@@ -1,0 +1,424 @@
+/* CafeDePos stilleri (Bootstrap 5 üzerine) */
+
+:root {
+    --cd-ink: #1d2433;
+    --cd-navy: #17233b;
+    --cd-navy-2: #22324f;
+    --cd-accent: #e8833a;
+    --cd-accent-dark: #cf6d26;
+    --cd-bg: #f4f5f7;
+    --cd-border: #e2e5ea;
+    --cd-muted: #6b7385;
+
+    --bs-primary: var(--cd-navy);
+    --bs-primary-rgb: 23, 35, 59;
+    --bs-link-color: var(--cd-navy-2);
+    --bs-link-hover-color: var(--cd-accent-dark);
+    /* Bootstrap 5.3 bağlantı rengini -rgb değişkenlerinden okur */
+    --bs-link-color-rgb: 34, 50, 79;
+    --bs-link-hover-color-rgb: 207, 109, 38;
+    --bs-body-color: var(--cd-ink);
+}
+
+body {
+    min-height: 100vh;
+    background: var(--cd-bg);
+}
+
+/* ---------- Üst menü ---------- */
+.cd-navbar {
+    background: var(--cd-navy);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+.cd-navbar .nav-link {
+    color: rgba(255, 255, 255, .78);
+    border-radius: .375rem;
+    padding-left: .75rem !important;
+    padding-right: .75rem !important;
+}
+
+.cd-navbar .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+}
+
+.cd-navbar .nav-link.active {
+    color: #fff;
+    background: var(--cd-navy-2);
+    box-shadow: inset 0 -2px 0 var(--cd-accent);
+}
+
+.cd-logo {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .5rem;
+    background: var(--cd-accent);
+    color: #fff;
+    font-size: 1rem;
+}
+
+.cd-role {
+    color: var(--cd-accent);
+    font-size: .75rem;
+    letter-spacing: .02em;
+}
+
+/* ---------- Sayfa düzeni ---------- */
+.cd-page {
+    padding-top: 1.75rem;
+    padding-bottom: 3rem;
+}
+
+.cd-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.cd-page-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.cd-page-header p {
+    color: var(--cd-muted);
+    margin: .25rem 0 0;
+}
+
+.cd-card {
+    background: #fff;
+    border: 1px solid var(--cd-border);
+    border-radius: .75rem;
+}
+
+.cd-flash {
+    border-radius: .6rem;
+}
+
+/* ---------- Butonlar ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--cd-navy);
+    --bs-btn-border-color: var(--cd-navy);
+    --bs-btn-hover-bg: var(--cd-navy-2);
+    --bs-btn-hover-border-color: var(--cd-navy-2);
+    --bs-btn-active-bg: var(--cd-navy-2);
+    --bs-btn-active-border-color: var(--cd-navy-2);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--cd-navy-2);
+    --bs-btn-border-color: #b9c1cf;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--cd-navy-2);
+    --bs-btn-hover-border-color: var(--cd-navy-2);
+    --bs-btn-focus-shadow-rgb: 34, 50, 79;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--cd-navy);
+    --bs-btn-active-border-color: var(--cd-navy);
+    --bs-btn-disabled-color: #9aa3b2;
+    --bs-btn-disabled-border-color: #d5dae2;
+}
+
+.btn-accent {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--cd-accent);
+    --bs-btn-border-color: var(--cd-accent);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--cd-accent-dark);
+    --bs-btn-hover-border-color: var(--cd-accent-dark);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--cd-accent-dark);
+    --bs-btn-active-border-color: var(--cd-accent-dark);
+}
+
+/* ---------- Giriş / kayıt ---------- */
+.cd-auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 992px) {
+    .cd-auth {
+        grid-template-columns: 5fr 7fr;
+    }
+}
+
+.cd-auth-side {
+    display: none;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(232, 131, 58, .28), transparent 40%),
+        linear-gradient(160deg, var(--cd-navy) 0%, #0f1829 100%);
+    color: #fff;
+    padding: 3rem;
+}
+
+@media (min-width: 992px) {
+    .cd-auth-side {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+}
+
+.cd-auth-side h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.cd-auth-side ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cd-auth-side li {
+    display: flex;
+    gap: .75rem;
+    margin-bottom: .9rem;
+    color: rgba(255, 255, 255, .82);
+}
+
+.cd-auth-side li i {
+    color: var(--cd-accent);
+}
+
+.cd-auth-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.cd-auth-card {
+    width: 100%;
+    max-width: 26rem;
+}
+
+.cd-auth-card.wide {
+    max-width: 32rem;
+}
+
+/* ---------- Tablolar ---------- */
+.cd-table {
+    margin: 0;
+}
+
+.cd-table thead th {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--cd-muted);
+    background: #fafbfc;
+    border-bottom-color: var(--cd-border);
+    white-space: nowrap;
+}
+
+.cd-table td {
+    vertical-align: middle;
+}
+
+.cd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    font-weight: 500;
+    padding: .2rem .6rem;
+    border-radius: 1rem;
+    white-space: nowrap;
+}
+
+.cd-status::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.cd-status.pending { background: #fff4e5; color: #b4610f; }
+.cd-status.active  { background: #e8f6ee; color: #1e7b47; }
+.cd-status.passive { background: #eef0f3; color: #636b7a; }
+
+.cd-row-pending {
+    background: #fffaf3;
+}
+
+.cd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.cd-actions form {
+    display: flex;
+    gap: .35rem;
+    margin: 0;
+}
+
+.cd-actions .form-select {
+    width: auto;
+    min-width: 9.5rem;
+}
+
+/* ---------- Hata sayfaları ---------- */
+.cd-error {
+    max-width: 34rem;
+    margin: 4rem auto;
+    text-align: center;
+}
+
+.cd-error-code {
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cd-accent);
+}
+
+.cd-num {
+    max-width: 5.5rem;
+}
+
+/* ---------- Sipariş panosu ---------- */
+.cd-stat {
+    padding: 1rem 1.25rem;
+    height: 100%;
+}
+
+.cd-stat-label {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--cd-muted);
+}
+
+.cd-stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.cd-board {
+    display: grid;
+    grid-auto-flow: column;                     /* role göre 2-4 kolon; hepsi eşit genişlikte */
+    grid-auto-columns: minmax(15rem, 1fr);
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: .5rem;
+}
+
+.cd-col {
+    --cd-col: #6b7385;
+    --cd-col-bg: #eceef2;
+    background: var(--cd-col-bg);
+    border-radius: .75rem;
+    padding: .6rem;
+    min-height: 20rem;
+}
+
+/* Kolon renkleri: Yeni turuncu, Hazırlanıyor mavi, Hazırlandı yeşil, Teslim gri */
+.cd-col[data-status="NEW"]       { --cd-col: #e2742a; --cd-col-bg: #fcefe4; }
+.cd-col[data-status="PREPARING"] { --cd-col: #2f74b5; --cd-col-bg: #e7f0f9; }
+.cd-col[data-status="READY"]     { --cd-col: #1e7b47; --cd-col-bg: #e6f4ec; }
+.cd-col[data-status="DELIVERED"] { --cd-col: #5d6575; --cd-col-bg: #eceef2; }
+
+.cd-col h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0 0 .75rem;
+    padding: .7rem .85rem;
+    border-radius: .55rem;
+    background: var(--cd-col);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+    box-shadow: 0 2px 6px rgba(23, 35, 59, .15);
+}
+
+.cd-col h2 .bi {
+    font-size: 1.2rem;
+}
+
+.cd-count {
+    margin-left: auto;
+    min-width: 2rem;
+    padding: .1rem .55rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, .25);
+    text-align: center;
+    font-size: .95rem;
+}
+
+.cd-order {
+    background: #fff;
+    border: 1px solid var(--cd-border);
+    border-left: 4px solid var(--cd-col);
+    border-radius: .6rem;
+    padding: .75rem .85rem;
+    margin-bottom: .75rem;
+}
+
+.cd-order.is-new {
+    animation: cd-pulse 1.2s ease-in-out 3;
+    border-color: var(--cd-accent);
+}
+
+@keyframes cd-pulse {
+    50% { box-shadow: 0 0 0 .3rem rgba(232, 131, 58, .35); }
+}
+
+.cd-order-head {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+/* Sipariş numarası: müşteriye bu numarayla seslenilir, uzaktan da okunsun */
+.cd-order-no {
+    padding: .2rem .65rem;
+    border-radius: .4rem;
+    background: var(--cd-navy);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+
+.cd-order-time {
+    margin-left: auto;
+    font-size: .8rem;
+    color: var(--cd-muted);
+    white-space: nowrap;
+}
+
+.cd-order ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 .5rem;
+    font-size: .9rem;
+}
+
+.cd-order li small {
+    display: block;
+    color: #b4610f;
+}
+
+.cd-order .btn {
+    --bs-btn-padding-y: .2rem;
+    --bs-btn-font-size: .8rem;
+}

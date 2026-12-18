@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kategoriler')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-xl cd-page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="cd-page-header">
+        <div>
+            <h1>Kategoriler</h1>
+            <p>Menüdeki ürünler bu kategorilere göre gruplanır ve sıra numarasına göre dizilir.
+               Eklenen kategori Menü sayfasındaki "Kategori" listesinde hemen görünür.</p>
+        </div>
+    </div>
+
+    <!-- Kategoriler (cdCategories): ilk satır yeni kategori formu, altında mevcut kategoriler -->
+    <div class="cd-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table cd-table align-middle">
+                <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th class="text-end" style="width: 9rem">Sıra</th>
+                    <th style="width: 7rem"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Yeni kategori satırı -->
+                <tr>
+                    <td><input type="text" name="categoryName" form="yeniKategori" maxlength="50" required placeholder="Yeni kategori"
+                               class="form-control form-control-sm" aria-label="Yeni kategori adı"></td>
+                    <td><input type="number" name="sortOrder" form="yeniKategori" min="0" step="1" required th:value="${nextSortOrder}"
+                               class="form-control form-control-sm text-end cd-num" aria-label="Sıra"></td>
+                    <td><form id="yeniKategori" th:action="@{/admin/categories}" method="post">
+                            <button type="submit" class="btn btn-sm btn-accent text-nowrap"><i class="bi bi-plus-lg"></i> Ekle</button>
+                        </form></td>
+                </tr>
+                <tr th:each="c : ${categories}">
+                    <td class="fw-semibold" th:text="${c.categoryName}">Kategori</td>
+                    <td class="text-end cd-num" th:text="${c.sortOrder}">10</td>
+                    <td></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

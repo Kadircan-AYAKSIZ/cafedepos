@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kategoriler')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-xl cd-page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="cd-page-header">
+        <div>
+            <h1>Kategoriler</h1>
+            <p>Menüdeki ürünler bu kategorilere göre gruplanır. Yeni kategori listenin sonuna eklenir
+               ve Menü sayfasındaki "Kategori" listesinde hemen görünür.</p>
+        </div>
+    </div>
+
+    <!-- Kategoriler (cdCategories): ilk satır yeni kategori formu, altında mevcut kategoriler -->
+    <div class="cd-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table cd-table align-middle">
+                <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th style="width: 7rem"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Yeni kategori satırı -->
+                <tr>
+                    <td><input type="text" name="categoryName" form="yeniKategori" maxlength="50" required placeholder="Yeni kategori"
+                               class="form-control form-control-sm" aria-label="Yeni kategori adı"></td>
+                    <td><form id="yeniKategori" th:action="@{/admin/categories}" method="post">
+                            <button type="submit" class="btn btn-sm btn-accent text-nowrap"><i class="bi bi-plus-lg"></i> Ekle</button>
+                        </form></td>
+                </tr>
+                <tr th:each="c : ${categories}">
+                    <td class="fw-semibold" th:text="${c.categoryName}">Kategori</td>
+                    <td></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

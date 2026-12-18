@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kullanıcılar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-xl cd-page" th:with="me=${#authentication.principal.userId}">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="cd-page-header">
+        <div>
+            <h1>Kullanıcılar</h1>
+            <p>Yeni kayıtları onayla, rol ata, hesapları pasife al.</p>
+        </div>
+        <span th:if="${pendingCount > 0}" class="cd-status pending">
+            <span th:text="${pendingCount}">1</span> kullanıcı onay bekliyor
+        </span>
+    </div>
+
+    <!-- Personel -->
+    <div class="cd-card overflow-hidden">
+        <h2 class="h6 px-3 pt-3">Personel</h2>
+        <div class="table-responsive">
+            <table class="table cd-table align-middle">
+                <thead>
+                <tr><th>Kullanıcı adı</th><th>Rol</th><th>Durum</th><th class="text-end">İşlemler</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${staff}" th:classappend="${u.status == 'PENDING'} ? 'cd-row-pending'">
+                    <td>
+                        <div class="fw-semibold">
+                            <span th:text="${u.username}">kullanici</span>
+                            <span th:if="${u.userId == me}" class="badge text-bg-light border fw-normal ms-1">sen</span>
+                        </div>
+                        <div class="small text-secondary" th:text="${u.email}">e@posta</div>
+                    </td>
+                    <td th:text="${T(com.cafedepos.service.UserService).roleName(u.role)}">Rol</td>
+                    <td th:switch="${u.status}">
+                        <span th:case="'PENDING'" class="cd-status pending">Onay bekliyor</span>
+                        <span th:case="'ACTIVE'" class="cd-status active">Aktif</span>
+                        <span th:case="*" class="cd-status passive">Pasif</span>
+                    </td>
+                    <td>
+                        <div class="cd-actions">
+                            <form th:if="${u.status == 'PENDING'}" th:action="@{/admin/users/{id}/approve(id=${u.userId})}" method="post">
+                                <select name="role" class="form-select form-select-sm" required aria-label="Atanacak rol">
+                                    <option value="" selected disabled>Rol seç</option>
+                                    <option th:each="r : ${roles}" th:value="${r}"
+                                            th:text="${T(com.cafedepos.service.UserService).roleName(r)}">Rol</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-success text-nowrap"><i class="bi bi-check-lg"></i> Onayla</button>
+                            </form>
+                            <th:block th:if="${u.status != 'PENDING' and u.userId != me}">
+                                <form th:action="@{/admin/users/{id}/role(id=${u.userId})}" method="post">
+                                    <select name="role" class="form-select form-select-sm" aria-label="Rol">
+                                        <option th:each="r : ${roles}" th:value="${r}" th:selected="${r == u.role}"
+                                                th:text="${T(com.cafedepos.service.UserService).roleName(r)}">Rol</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Rolü kaydet</button>
+                                </form>
+                                <form th:action="@{/admin/users/{id}/toggle(id=${u.userId})}" method="post"
+                                      th:attr="data-confirm=${u.status == 'ACTIVE'} ? ${u.username + ' pasife alınsın mı? Artık giriş yapamayacak.'} : null">
+                                    <button type="submit" class="btn btn-sm text-nowrap"
+                                            th:classappend="${u.status == 'ACTIVE'} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                            th:text="${u.status == 'ACTIVE'} ? 'Pasife al' : 'Aktif et'">Pasife al</button>
+                                </form>
+                            </th:block>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

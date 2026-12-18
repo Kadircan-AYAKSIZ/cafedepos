@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kayıt Ol')}"></head>
+<body>
+
+<div class="cd-auth">
+    <aside class="cd-auth-side">
+        <div class="d-flex align-items-center gap-2">
+            <span class="cd-logo"><i class="bi bi-cup-hot"></i></span>
+            <span class="fs-5 fw-semibold">CafeDePos</span>
+        </div>
+        <div>
+            <h2 class="mb-4">Personel hesabı oluştur, yönetici onayından sonra başla.</h2>
+            <ul>
+                <li><i class="bi bi-1-circle"></i> Formu doldur; kullanıcı adı ve e-posta anında kontrol edilir</li>
+                <li><i class="bi bi-2-circle"></i> Yönetici hesabını onaylar ve rolünü atar (Kasiyer / Yönetici)</li>
+                <li><i class="bi bi-3-circle"></i> Rolüne uygun ekranlarla çalışmaya başla</li>
+            </ul>
+        </div>
+        <small class="text-white-50">BLM5227 Web Programlama · Yıldız Teknik Üniversitesi</small>
+    </aside>
+
+    <main class="cd-auth-main">
+        <div class="cd-auth-card wide">
+            <h1 class="h3 fw-semibold mb-1">Kayıt ol</h1>
+            <p class="text-secondary mb-4">Bilgilerini gir; hesabın yönetici onayına gönderilecek.</p>
+
+            <form th:action="@{/register}" th:object="${form}" method="post" class="cd-card p-4" novalidate>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0">Hata</p>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="username" class="form-label">Kullanıcı adı</label>
+                        <input type="text" th:field="*{username}" class="form-control" th:errorclass="is-invalid"
+                               autocomplete="username" maxlength="50" required
+                               th:data-check-url="@{/api/account/username-available}" data-param="username">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                        <div class="form-text cd-ajax-feedback"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="email" class="form-label">E-posta</label>
+                        <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid"
+                               autocomplete="email" maxlength="150" required
+                               th:data-check-url="@{/api/account/email-available}" data-param="email">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        <div class="form-text cd-ajax-feedback"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label for="password" class="form-label">Şifre</label>
+                        <input type="password" th:field="*{password}" class="form-control"
+                               th:classappend="${#fields.hasErrors('password') or #fields.hasErrors('passwordWithinLimit')} ? 'is-invalid'"
+                               autocomplete="new-password" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('passwordWithinLimit')}"
+                             th:errors="*{passwordWithinLimit}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="confirmPassword" class="form-label">Şifre tekrar</label>
+                        <input type="password" th:field="*{confirmPassword}" class="form-control"
+                               th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordConfirmed')} ? 'is-invalid'"
+                               autocomplete="new-password" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}"
+                             th:errors="*{confirmPassword}"></div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('passwordConfirmed')}"
+                             th:errors="*{passwordConfirmed}"></div>
+                        <div class="form-text cd-ajax-feedback" id="passwordMatch"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-accent btn-lg w-100">
+                    <i class="bi bi-person-plus me-1"></i> Kayıt ol
+                </button>
+            </form>
+
+            <p class="text-center text-secondary mt-4 mb-0">
+                Zaten hesabın var mı? <a th:href="@{/login}" class="fw-semibold">Giriş yap</a>
+            </p>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

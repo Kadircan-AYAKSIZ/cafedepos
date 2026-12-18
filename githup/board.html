@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Sipariş Panosu')}"></head>
+<!--
+    Sipariş panosu. Siparişler ve gün özeti jQuery AJAX ile birkaç saniyede bir yenilenir;
+    kartlardaki düğmeler (durum ilerletme, teslim, iptal) ve ödeme penceresi (POS) de AJAX POST gönderir (app.js).
+    Kolonlar role göre: Barista Yeni / Hazırlanıyor / Hazırlandı (hazırlık), Kasiyer Hazırlandı / Teslim Edildi
+    (kasada ödeme, teslim), Yönetici hepsini görür. Ödeme, teslim, iptal ve gün özeti (ciro) Yönetici ve Kasiyerde.
+-->
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-lg-4 cd-page" id="board"
+      th:data-api="@{/api/board/orders}" th:data-action="@{/api/board/orders/}">
+    <div class="cd-page-header">
+        <div>
+            <h1>Sipariş Panosu</h1>
+            <p sec:authorize="hasRole('ADMIN')">"Hazırlandı" olan sipariş kasiyerin kolonuna geçer. Müşteri kasaya gelince "Ödeme al" ile ödemeyi alın; ödeme alınınca sipariş teslim edildi olur.</p>
+            <p sec:authorize="hasRole('CASHIER')">Hazırlanan siparişler burada görünür. Müşteri kasaya gelince "Ödeme al" ile ödemeyi alın; ödeme alınınca sipariş teslim edildi olur.</p>
+            <p sec:authorize="hasRole('BARISTA')">Yeni siparişi hazırlamaya başlayın, bitince "Hazırlandı"ya basın; sipariş kasiyerin kolonuna geçer.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="small text-secondary"><i class="bi bi-arrow-repeat"></i> <span id="lastUpdate">yükleniyor…</span></span>
+        </div>
+    </div>
+
+    <!-- Gün özeti (ciro): Yönetici ve Kasiyer -->
+    <div class="row g-3 mb-4" sec:authorize="hasAnyRole('ADMIN','CASHIER')">
+        <div class="col-6 col-lg-3"><div class="cd-card cd-stat">
+            <div class="cd-stat-label">Bugünkü sipariş</div><div class="cd-stat-value" id="sumOrders">0</div>
+            <div class="small text-secondary"><span id="sumOpen">0</span> hazırlanacak · <span id="sumReady">0</span> teslim bekliyor</div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cd-card cd-stat">
+            <div class="cd-stat-label">Tahsil edilen</div><div class="cd-stat-value text-success" id="sumCollected">0,00 ₺</div>
+            <div class="small text-secondary text-truncate" id="sumTop">—</div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cd-card cd-stat">
+            <div class="cd-stat-label">Ödeme bekleyen</div><div class="cd-stat-value text-danger" id="sumAwaiting">0,00 ₺</div>
+            <div class="small text-secondary">teslimde kasada alınacak</div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="cd-card cd-stat">
+            <div class="cd-stat-label">İptal</div><div class="cd-stat-value text-danger" id="sumCancelled">0</div>
+            <div class="small text-secondary">bugün iptal edilen sipariş</div>
+        </div></div>
+    </div>
+
+    <!-- Durum kolonları -->
+    <div class="cd-board">
+        <section class="cd-col" data-status="NEW" sec:authorize="hasAnyRole('ADMIN','BARISTA')">
+            <h2><i class="bi bi-bell-fill"></i> <span>Yeni Sipariş</span> <span class="cd-count" data-count>0</span></h2>
+            <div class="cd-col-body"></div>
+        </section>
+        <section class="cd-col" data-status="PREPARING" sec:authorize="hasAnyRole('ADMIN','BARISTA')">
+            <h2><i class="bi bi-hourglass-split"></i> <span>Sipariş Hazırlanıyor</span> <span class="cd-count" data-count>0</span></h2>
+            <div class="cd-col-body"></div>
+        </section>
+        <section class="cd-col" data-status="READY">
+            <h2><i class="bi bi-bag-check-fill"></i> <span>Hazırlandı, teslim edilmeyi bekliyor</span> <span class="cd-count" data-count>0</span></h2>
+            <div class="cd-col-body"></div>
+        </section>
+        <section class="cd-col" data-status="DELIVERED" sec:authorize="hasAnyRole('ADMIN','CASHIER')">
+            <h2><i class="bi bi-check2-all"></i> <span>Teslim Edildi</span> <span class="cd-count" data-count>0</span></h2>
+            <div class="cd-col-body"></div>
+        </section>
+    </div>
+</main>
+
+<!-- Kasada ödeme (POS) penceresi: nakitte alınan tutar ve para üstü; kartta tutarı POS cihazı çeker -->
+<div class="modal fade" id="payModal" tabindex="-1" aria-labelledby="payTitle" aria-hidden="true" sec:authorize="hasAnyRole('ADMIN','CASHIER')">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="payTitle"><i class="bi bi-wallet2"></i> Ödeme al · <span id="payOrder">#1</span></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <ul id="payLines" class="list-unstyled small text-secondary mb-2"></ul>
+                <div class="d-flex justify-content-between fs-4 border-top pt-2"><span>Toplam</span><strong id="payTotal">0,00 ₺</strong></div>
+                <div class="btn-group w-100 my-3" role="group" aria-label="Ödeme şekli">
+                    <input type="radio" class="btn-check" name="payMethod" id="payCash" value="CASH" checked>
+                    <label class="btn btn-outline-success btn-lg" for="payCash"><i class="bi bi-cash-coin"></i> Nakit</label>
+                    <input type="radio" class="btn-check" name="payMethod" id="payCard" value="CARD">
+                    <label class="btn btn-outline-success btn-lg" for="payCard"><i class="bi bi-credit-card"></i> Kart</label>
+                </div>
+                <div id="cashBox">
+                    <label for="cashGiven" class="form-label">Alınan tutar (₺)</label>
+                    <input type="number" id="cashGiven" class="form-control form-control-lg" min="0" step="0.01" inputmode="decimal">
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        <button type="button" class="btn btn-outline-secondary" data-cash="exact">Tam</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cash="100">100</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cash="200">200</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cash="500">500</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cash="1000">1000</button>
+                    </div>
+                    <div class="d-flex justify-content-between fs-4 mt-3"><span>Para üstü</span><strong id="cashChange">—</strong></div>
+                </div>
+                <div id="payError" class="alert alert-danger py-2 mt-3 mb-0" role="alert" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-success btn-lg" id="payConfirm">Ödeme al</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

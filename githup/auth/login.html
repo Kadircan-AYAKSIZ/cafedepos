@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('giriş')}"></head>
+<body>
+
+<div class="cd-auth">
+    <aside class="cd-auth-side">
+        <div class="d-flex align-items-center gap-2">
+            <span class="cd-logo"><i class="bi bi-cup-hot"></i></span>
+            <span class="fs-5 fw-semibold">CafeDePos</span>
+        </div>
+        <div>
+            <h2 class="mb-4">Sipariş numarasıyla takip, hazır olunca kasada ödeme.</h2>
+            <ul>
+
+                <li><i class="bi bi-kanban"></i> Sipariş panoya düşer: hazırlanıyor, hazır, teslim edildi</li>
+                <li><i class="bi bi-bag-check"></i> Kasiyer ödemeyi kartla ya da nakitle alır, siparişi teslim eder</li>
+                <li><i class="bi bi-check2-square"></i> Yönetici ve barista hangi ürünlere sipariş verilebileceğini işaretler</li>
+				<li><i class="bi bi-person-check"></i> Yeni personel kayıt olur, yönetici onaylayıp rol verir</li>
+
+            </ul>
+        </div>
+        <small class="text-white-50">BLM5227 Web Programlama · Yıldız Teknik Üniversitesi</small>
+    </aside>
+
+    <main class="cd-auth-main">
+        <div class="cd-auth-card">
+            <h1 class="h3 fw-semibold mb-1">Giriş yap </h1>
+            <p class="text-secondary mb-4">Hesabınız var ise kullanıcı adı ve şifreniz ile giriş yapabilirsiniz.</p>
+
+            <div th:if="${loginError != null}" class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle me-1"></i> <span th:text="${loginError}">Hata</span>
+            </div>
+            <div th:if="${loginInfo != null}" class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle me-1"></i> <span th:text="${loginInfo}">Bilgi</span>
+            </div>
+
+            <!-- POST /login isteğini AuthController.loginSubmit karşılar; CSRF alanını Thymeleaf otomatik ekler -->
+            <form th:action="@{/login}" method="post" class="cd-card p-4">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Kullanıcı adı</label>
+                    <input type="text" id="username" name="username" class="form-control form-control-lg"
+                           autocomplete="username" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Şifre</label>
+                    <input type="password" id="password" name="password" class="form-control form-control-lg"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Giriş yap
+                </button>
+            </form>
+
+            <p class="text-center text-secondary mt-4 mb-0">
+                Personel hesabın yok mu? <a th:href="@{/register}" class="fw-semibold">Kayıt ol</a> 
+            </p>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
